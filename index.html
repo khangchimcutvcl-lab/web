@@ -9,7 +9,7 @@
   <!-- Nạp phông chữ hiện đại hỗ trợ đầy đủ dấu tiếng Việt và hiển thị đồng hồ số -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     /* Reset cơ bản và khóa cuộn ngang để giữ bố cục mobile gọn gàng */
@@ -31,7 +31,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 1. Lớp nền ngoài cùng toàn màn hình sử dụng ảnh Cloudinary */
+    /* 1. Lớp nền ngoài cùng toàn màn hình kèm lớp phủ tối nhẹ giúp chữ nổi rõ */
     .outer-bg {
       position: fixed;
       inset: 0;
@@ -46,15 +46,19 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      filter: contrast(1.05) saturate(1.1);
+      pointer-events: none;
     }
 
     .outer-bg-scrim {
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 80% 18%, rgba(0, 245, 212, 0.08), transparent 45%),
-        radial-gradient(circle at 20% 82%, rgba(241, 91, 181, 0.08), transparent 48%),
-        linear-gradient(180deg, rgba(6, 10, 20, 0.12) 0%, rgba(6, 10, 20, 0.24) 100%);
+        radial-gradient(circle at 50% 45%, rgba(6, 10, 22, 0.14) 0%, rgba(4, 7, 16, 0.56) 100%),
+        radial-gradient(circle at 80% 18%, rgba(0, 245, 212, 0.06), transparent 45%),
+        radial-gradient(circle at 20% 82%, rgba(241, 91, 181, 0.06), transparent 48%),
+        linear-gradient(180deg, rgba(6, 10, 22, 0.20) 0%, rgba(6, 10, 22, 0.38) 100%);
+      pointer-events: none;
     }
 
     /* Canvas hiệu ứng hoa anh đào rơi xéo từ phải sang trái trên toàn màn hình */
@@ -73,29 +77,38 @@
       position: fixed;
       top: 14px;
       left: 14px;
-      z-index: 20;
+      z-index: 25;
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      border: 1.5px solid rgba(204, 251, 241, 0.72);
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.24) 0%, rgba(10, 15, 30, 0.34) 60%, rgba(0, 245, 212, 0.16) 100%);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(10, 15, 30, 0.34) 60%, rgba(0, 245, 212, 0.12) 100%);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       color: #ffffff;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
       box-shadow:
-        inset 0 0 10px rgba(0, 245, 212, 0.45),
-        0 0 14px rgba(0, 245, 212, 0.52),
-        0 0 24px rgba(155, 93, 229, 0.36),
-        0 6px 18px rgba(0, 0, 0, 0.45);
-      transition: transform 0.16s ease;
+        inset 0 1px 6px rgba(255, 255, 255, 0.24),
+        0 0 14px rgba(0, 245, 212, 0.16),
+        0 8px 20px rgba(4, 8, 18, 0.42);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .mute-toggle:active {
-      transform: scale(0.92);
+    .mute-toggle svg {
+      pointer-events: none;
+    }
+
+    .mute-toggle:hover {
+      border-color: rgba(255, 255, 255, 0.36);
+      box-shadow:
+        inset 0 1px 8px rgba(255, 255, 255, 0.3),
+        0 0 18px rgba(0, 245, 212, 0.24),
+        0 10px 24px rgba(4, 8, 18, 0.48);
     }
 
     /* Khung chứa chính căn giữa trên màn hình điện thoại */
@@ -106,64 +119,49 @@
       max-width: 382px;
       min-height: 100vh;
       margin: 0 auto;
-      padding: 46px 16px 24px;
+      padding: 46px 16px 28px;
       display: flex;
       flex-direction: column;
       justify-content: center;
+      pointer-events: none;
     }
 
-    /* Chuyển động trôi mượt cho hào quang 7 màu loãng tự nhiên */
+    /* Chuyển động trôi mượt và nhịp thở nhẹ cho hào quang 7 màu loãng */
     @keyframes auroraRimDrift {
-      0% {
-        background-position: 0% 50%;
-      }
-      50% {
-        background-position: 100% 50%;
-      }
-      100% {
-        background-position: 0% 50%;
-      }
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
 
     @keyframes auroraBreath {
-      0%, 100% {
-        opacity: 0.42;
-      }
-      50% {
-        opacity: 0.64;
-      }
+      0%, 100% { opacity: 0.14; }
+      50% { opacity: 0.24; }
     }
 
     @keyframes glassSheenSweep {
-      0% {
-        transform: translateX(-140%) skewX(-22deg);
-      }
-      45%, 100% {
-        transform: translateX(260%) skewX(-22deg);
-      }
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      45%, 100% { transform: translateX(260%) skewX(-22deg); }
     }
 
-    /* 2. Thẻ Bio kính mờ thoáng sáng với viền hào quang 7 màu nhạt loãng ôm sát viền thật */
+    /* 2. Thẻ Bio đứng yên hoàn toàn, rõ nét không bị mờ đục, có chiều sâu lòi nổi trên nền */
     .bio-card {
       position: relative;
       z-index: 10;
       width: 100%;
       border-radius: 26px;
       overflow: hidden;
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.11) 0%, rgba(12, 20, 42, 0.07) 55%, rgba(255, 255, 255, 0.08) 100%);
-      backdrop-filter: blur(2.5px);
-      -webkit-backdrop-filter: blur(2.5px);
-      border: 1.5px solid rgba(255, 255, 255, 0.44);
+      pointer-events: auto;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.05) 0%, rgba(12, 20, 42, 0.04) 55%, rgba(255, 255, 255, 0.04) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow:
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
-        inset 0 0 12px rgba(0, 245, 212, 0.06),
-        0 0 8px rgba(0, 245, 212, 0.14),
-        0 0 16px rgba(0, 187, 249, 0.11),
-        0 0 24px rgba(155, 93, 229, 0.09),
-        0 20px 46px rgba(0, 0, 0, 0.48);
+        inset 0 1px 4px rgba(255, 255, 255, 0.14),
+        0 0 18px rgba(0, 245, 212, 0.09),
+        0 0 28px rgba(155, 93, 229, 0.08),
+        0 26px 54px rgba(3, 6, 15, 0.62),
+        0 44px 86px rgba(2, 4, 12, 0.44);
     }
 
-    /* Viền hào quang nam cực 7 màu loãng nhẹ bám sát bo góc thẻ Bio */
+    /* Viền hào quang 7 màu loãng nhẹ: mờ dần và biến mất quanh vùng avatar & vương miện */
     .bio-card::before {
       content: "";
       position: absolute;
@@ -173,23 +171,39 @@
       padding: 2px;
       background: linear-gradient(
         125deg,
-        rgba(255, 59, 129, 0.34),
-        rgba(255, 159, 28, 0.34),
-        rgba(254, 228, 64, 0.36),
-        rgba(0, 245, 212, 0.40),
-        rgba(0, 187, 249, 0.38),
-        rgba(123, 97, 255, 0.38),
-        rgba(241, 91, 181, 0.36),
-        rgba(255, 59, 129, 0.34)
+        rgba(255, 59, 129, 0.11),
+        rgba(255, 159, 28, 0.11),
+        rgba(254, 228, 64, 0.12),
+        rgba(0, 245, 212, 0.14),
+        rgba(0, 187, 249, 0.12),
+        rgba(123, 97, 255, 0.12),
+        rgba(241, 91, 181, 0.11),
+        rgba(255, 59, 129, 0.11)
       );
       background-size: 320% 320%;
-      animation: auroraRimDrift 10s ease-in-out infinite, auroraBreath 5s ease-in-out infinite;
-      filter: blur(3.6px);
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      animation: auroraRimDrift 11s ease-in-out infinite, auroraBreath 5.4s ease-in-out infinite;
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0),
+        radial-gradient(circle 76px at 51px 74px, transparent 0%, transparent 56%, rgba(0, 0, 0, 0.35) 78%, #000 100%);
       -webkit-mask-composite: xor;
-      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0),
+        radial-gradient(circle 76px at 51px 74px, transparent 0%, transparent 56%, rgba(0, 0, 0, 0.35) 78%, #000 100%);
       mask-composite: exclude;
       pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bio-card::before,
+      .aurora-divider-glow,
+      .music-widget::before,
+      .banner-sheen,
+      .quote-text {
+        animation: none !important;
+        transition: none !important;
+      }
     }
 
     /* Canvas tuyết rơi nhẹ bên trong thẻ Bio */
@@ -203,7 +217,7 @@
       display: block;
     }
 
-    /* Nền ảnh rõ nét bên trong thẻ Bio, giữ độ thoáng và dễ đọc */
+    /* Nền ảnh rõ nét bên trong thẻ Bio */
     .card-bg-layer {
       position: absolute;
       inset: 0;
@@ -217,50 +231,50 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      filter: contrast(1.06) saturate(1.12);
+      filter: contrast(1.05) saturate(1.1);
+      pointer-events: none;
     }
 
     .card-bg-scrim {
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 85% 22%, rgba(0, 245, 212, 0.12), transparent 45%),
-        radial-gradient(circle at 18% 65%, rgba(155, 93, 229, 0.12), transparent 50%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, rgba(10, 14, 28, 0.07) 100%);
+        radial-gradient(circle at 85% 22%, rgba(0, 245, 212, 0.08), transparent 45%),
+        radial-gradient(circle at 18% 65%, rgba(155, 93, 229, 0.08), transparent 50%),
+        linear-gradient(180deg, rgba(6, 10, 22, 0.14) 0%, rgba(10, 15, 30, 0.26) 100%);
+      pointer-events: none;
     }
 
-    /* Banner GIF phía trên avatar có viền kính bóng và ánh phản chiếu */
+    /* Banner GIF đi ngang gọn gàng ở đỉnh thẻ Bio, không đè lên avatar và vương miện */
     .banner-box {
       position: relative;
       z-index: 2;
       width: 100%;
       height: 108px;
+      flex-shrink: 0;
       overflow: hidden;
-      background-color: #0b1326;
-      border-bottom: 1.5px solid rgba(255, 255, 255, 0.48);
-      box-shadow:
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
-        inset 0 -2px 8px rgba(0, 245, 212, 0.11),
-        0 3px 10px rgba(0, 245, 212, 0.10),
-        0 6px 16px rgba(155, 93, 229, 0.09);
+      background-color: transparent;
+      -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 84%, rgba(0, 0, 0, 0.35) 95%, transparent 100%);
+      mask-image: linear-gradient(180deg, #000 0%, #000 84%, rgba(0, 0, 0, 0.35) 95%, transparent 100%);
+      pointer-events: none;
     }
 
     .banner-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center;
       display: block;
+      pointer-events: none;
     }
 
     .banner-gradient {
       position: absolute;
       inset: 0;
-      background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(0, 245, 212, 0.08) 45%, rgba(241, 91, 181, 0.14) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(0, 245, 212, 0.03) 50%, rgba(241, 91, 181, 0.06) 100%);
       pointer-events: none;
     }
 
-    /* Vệt sáng kính lướt nhẹ trên banner */
     .banner-sheen {
       position: absolute;
       top: -20%;
@@ -270,44 +284,44 @@
       background: linear-gradient(
         90deg,
         rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.22) 50%,
+        rgba(255, 255, 255, 0.14) 50%,
         rgba(255, 255, 255, 0) 100%
       );
       animation: glassSheenSweep 7.5s ease-in-out infinite;
       pointer-events: none;
     }
 
-    /* Dải hào quang 7 màu loãng nhẹ bám sát mép dưới banner và tránh vùng avatar tròn */
+    /* Dải hào quang 7 màu loãng nhẹ: tắt hẳn quanh vùng avatar & vương miện */
     .aurora-divider-glow {
       position: relative;
       z-index: 6;
       width: 100%;
-      height: 6px;
-      margin-top: -3px;
+      height: 4px;
+      margin-top: -2px;
       pointer-events: none;
       background: linear-gradient(
         90deg,
-        rgba(255, 59, 129, 0.04) 0%,
-        rgba(255, 59, 129, 0.34) 12%,
-        rgba(255, 159, 28, 0.36) 26%,
-        rgba(254, 228, 64, 0.38) 40%,
-        rgba(0, 245, 212, 0.42) 54%,
-        rgba(0, 187, 249, 0.40) 68%,
-        rgba(155, 93, 229, 0.38) 82%,
-        rgba(241, 91, 181, 0.34) 92%,
-        rgba(241, 91, 181, 0.04) 100%
+        rgba(255, 59, 129, 0.02) 0%,
+        rgba(255, 59, 129, 0.10) 14%,
+        rgba(255, 159, 28, 0.11) 28%,
+        rgba(254, 228, 64, 0.12) 42%,
+        rgba(0, 245, 212, 0.14) 56%,
+        rgba(0, 187, 249, 0.12) 70%,
+        rgba(155, 93, 229, 0.11) 84%,
+        rgba(241, 91, 181, 0.10) 100%
       );
       background-size: 260% 100%;
-      filter: blur(3.8px);
-      -webkit-mask-image: radial-gradient(circle 54px at 51px 3px, transparent 0%, transparent 76%, #000 100%);
-      mask-image: radial-gradient(circle 54px at 51px 3px, transparent 0%, transparent 76%, #000 100%);
-      animation: auroraRimDrift 9s ease-in-out infinite, auroraBreath 4.6s ease-in-out infinite;
+      -webkit-mask-image: radial-gradient(circle 78px at 51px 2px, transparent 0%, transparent 62%, rgba(0, 0, 0, 0.35) 82%, #000 100%);
+      mask-image: radial-gradient(circle 78px at 51px 2px, transparent 0%, transparent 62%, rgba(0, 0, 0, 0.35) 82%, #000 100%);
+      animation: auroraRimDrift 10s ease-in-out infinite, auroraBreath 5s ease-in-out infinite;
     }
 
     .card-body {
       position: relative;
-      z-index: 3;
-      padding: 0 14px 15px;
+      z-index: 12;
+      width: 100%;
+      padding: 0 14px 16px;
+      pointer-events: auto;
     }
 
     @keyframes neonRingSpin {
@@ -316,25 +330,27 @@
       100% { background-position: 0% 50%; }
     }
 
-    /* Avatar tròn đặt ở lớp cao nhất để không bị đường phân cách hay tia sáng cắt ngang */
+    /* Avatar tròn và vương miện đặt ở lớp cao nhất, nổi rõ không bị banner hay tia sáng đè lên */
     .avatar-section {
       position: relative;
-      z-index: 12;
+      z-index: 16;
       margin-top: -42px;
       margin-bottom: 8px;
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
+      pointer-events: none;
     }
 
     .avatar-wrapper {
       position: relative;
-      z-index: 12;
+      z-index: 16;
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       flex-shrink: 0;
       isolation: isolate;
+      pointer-events: none;
     }
 
     .avatar-crown {
@@ -356,10 +372,11 @@
       background: linear-gradient(135deg, #00f5d4, #00bbf9, #9b5de5, #f15bb5, #fee440, #00f5d4);
       background-size: 240% 240%;
       animation: neonRingSpin 5s ease infinite;
+      pointer-events: none;
       box-shadow:
-        0 0 18px rgba(0, 245, 212, 0.48),
-        0 0 28px rgba(241, 91, 181, 0.36),
-        0 8px 20px rgba(0, 0, 0, 0.52);
+        0 0 18px rgba(0, 245, 212, 0.42),
+        0 0 28px rgba(241, 91, 181, 0.30),
+        0 8px 20px rgba(0, 0, 0, 0.48);
     }
 
     .avatar-ring img {
@@ -370,6 +387,7 @@
       display: block;
       background-color: #0b1222;
       border: 2px solid rgba(10, 15, 30, 0.82);
+      pointer-events: none;
     }
 
     .online-status {
@@ -382,14 +400,19 @@
       background-color: #22c55e;
       border: 2px solid #080d1a;
       box-shadow: 0 0 12px rgba(34, 197, 94, 0.95);
+      pointer-events: none;
     }
 
+    /* Hàng thông tin cá nhân chữ đậm rõ nét + nút Zalo / Discord dạng biểu tượng */
     .profile-row {
+      position: relative;
+      z-index: 16;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
       margin-bottom: 10px;
+      pointer-events: auto;
     }
 
     .profile-info {
@@ -399,119 +422,182 @@
 
     .profile-name {
       font-family: "Plus Jakarta Sans", "Be Vietnam Pro", sans-serif;
-      font-size: clamp(1rem, 4.1vw, 1.24rem);
+      font-size: clamp(1.06rem, 4.25vw, 1.3rem);
       font-weight: 800;
       line-height: 1.2;
-      letter-spacing: -0.02em;
-      background: linear-gradient(120deg, #ffffff 15%, #bae6fd 55%, #f5d0fe 95%);
+      letter-spacing: -0.025em;
+      background: linear-gradient(115deg, #ffffff 12%, #e0f7ff 48%, #f9d8ff 88%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.9));
+      filter: drop-shadow(0 2px 10px rgba(3, 6, 15, 0.96)) drop-shadow(0 0 12px rgba(125, 211, 252, 0.22));
       white-space: nowrap;
-      overflow: visible;
     }
 
     .profile-meta {
       margin-top: 3px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-      color: #f8fafc;
-      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.92);
+      font-family: "Be Vietnam Pro", sans-serif;
+      font-size: 0.79rem;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      color: #f1f5f9;
+      text-shadow:
+        0 2px 9px rgba(3, 6, 15, 0.96),
+        0 0 2px rgba(0, 0, 0, 0.95);
       white-space: nowrap;
     }
 
     .profile-meta .zodiac {
-      background: linear-gradient(90deg, #67e8f9, #d8b4fe);
+      background: linear-gradient(95deg, #7ef9e8 0%, #93c5fd 52%, #f0abfc 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
       font-weight: 800;
-      filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.8));
+      filter: drop-shadow(0 1px 8px rgba(3, 6, 15, 0.95));
     }
 
-    /* Nút Zalo và Discord chỉ hiển thị biểu tượng */
     .social-group {
+      position: relative;
+      z-index: 18;
       display: flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+      pointer-events: auto;
     }
 
     .icon-link {
+      position: relative;
+      z-index: 18;
       width: 36px;
       height: 36px;
       border-radius: 12px;
-      border: 1.5px solid rgba(255, 255, 255, 0.45);
-      background: rgba(10, 15, 30, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(10, 15, 30, 0.28) 100%);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       box-shadow:
-        0 0 10px rgba(0, 245, 212, 0.25),
-        0 0 16px rgba(155, 93, 229, 0.22),
+        inset 0 1px 5px rgba(255, 255, 255, 0.22),
+        0 0 12px rgba(0, 245, 212, 0.14),
         0 6px 14px rgba(0, 0, 0, 0.34);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
       text-decoration: none;
-      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .icon-link svg {
       width: 20px;
       height: 20px;
-    }
-
-    .icon-link:active {
-      transform: scale(0.92);
+      pointer-events: none;
     }
 
     .icon-link.zalo:hover {
-      border-color: rgba(0, 245, 212, 0.88);
-      box-shadow: 0 0 14px rgba(0, 245, 212, 0.58), 0 0 22px rgba(0, 187, 249, 0.42);
+      border-color: rgba(0, 245, 212, 0.72);
+      box-shadow: 0 0 14px rgba(0, 245, 212, 0.38), 0 0 22px rgba(0, 187, 249, 0.26);
     }
 
     .icon-link.discord:hover {
-      border-color: rgba(241, 91, 181, 0.88);
-      box-shadow: 0 0 14px rgba(155, 93, 229, 0.58), 0 0 22px rgba(241, 91, 181, 0.42);
+      border-color: rgba(241, 91, 181, 0.72);
+      box-shadow: 0 0 14px rgba(155, 93, 229, 0.38), 0 0 22px rgba(241, 91, 181, 0.26);
     }
 
-    /* Khung trích dẫn kính mờ cổ điển */
+    /* Khối caption suy tình tự động đổi sau 4 giây với hiệu ứng mờ dần & mờ hiện */
     .quote-block {
       position: relative;
-      padding: 9px 11px;
+      z-index: 14;
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      padding: 10px 13px;
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.34);
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(12, 18, 36, 0.24) 100%);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(155deg, rgba(6, 11, 24, 0.22) 0%, rgba(12, 18, 36, 0.16) 100%);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.36),
-        0 6px 16px rgba(0, 0, 0, 0.28);
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: #ffffff;
-      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.92);
-      line-height: 1.5;
+        inset 0 1px 6px rgba(255, 255, 255, 0.18),
+        0 8px 18px rgba(4, 8, 18, 0.30);
+      font-family: "Cormorant Garamond", "Be Vietnam Pro", serif;
+      font-size: 1.03rem;
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: 0.008em;
+      color: #fdf4ff;
+      text-shadow:
+        0 2px 10px rgba(3, 6, 15, 0.98),
+        0 0 14px rgba(15, 23, 42, 0.88),
+        0 0 2px rgba(0, 0, 0, 0.98);
+      line-height: 1.44;
       margin-bottom: 11px;
+      overflow: hidden;
+      pointer-events: none;
     }
 
-    /* 5. Khung trình phát nhạc 28 bài ngẫu nhiên với nền GIF Pf8p9aabFPiz3O0Wse và viền hào quang 7 màu loãng */
-    /* 5. Khung trình phát nhạc 28 bài ngẫu nhiên với nền GIF Pf8p9aabFPiz3O0Wse và viền hào quang 7 màu loãng nhẹ */
+    .quote-text {
+      display: block;
+      width: 100%;
+      opacity: 1;
+      filter: blur(0px);
+      transform: translate3d(0, 0, 0) scale(1);
+      transition:
+        opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, filter, transform;
+      pointer-events: none;
+    }
+
+    .quote-text.is-fading-out {
+      opacity: 0;
+      filter: blur(8px);
+      transform: translate3d(0, -5px, 0) scale(0.988);
+    }
+
+    .quote-text.enter-blur-rise {
+      opacity: 0;
+      filter: blur(9px);
+      transform: translate3d(0, 9px, 0) scale(0.988);
+      transition: none;
+    }
+
+    .quote-text.enter-drift-left {
+      opacity: 0;
+      filter: blur(8px);
+      transform: translate3d(12px, 0, 0) scale(0.992);
+      transition: none;
+    }
+
+    .quote-text.enter-soft-bloom {
+      opacity: 0;
+      filter: blur(9px);
+      transform: translate3d(0, 0, 0) scale(0.968);
+      transition: none;
+    }
+
+    .quote-text.enter-glow-glide {
+      opacity: 0;
+      filter: blur(8px);
+      transform: translate3d(-10px, 5px, 0) scale(0.992);
+      transition: none;
+    }
+
+    /* 5. Khung trình phát nhạc 28 bài theo thứ tự: Những Bài Hát Yêu Thích */
     .music-widget {
       position: relative;
+      z-index: 15;
       border-radius: 19px;
       overflow: hidden;
-      border: 1.5px solid rgba(255, 255, 255, 0.42);
-      background: rgba(10, 14, 28, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(10, 14, 28, 0.22);
+      pointer-events: auto;
       box-shadow:
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.30),
-        0 0 8px rgba(0, 245, 212, 0.14),
-        0 0 16px rgba(0, 187, 249, 0.11),
-        0 0 24px rgba(155, 93, 229, 0.10),
-        0 12px 28px rgba(0, 0, 0, 0.42);
+        inset 0 1.5px 8px rgba(255, 255, 255, 0.20),
+        0 0 12px rgba(0, 245, 212, 0.08),
+        0 0 20px rgba(155, 93, 229, 0.07),
+        0 14px 30px rgba(4, 8, 18, 0.42);
     }
 
     .music-widget::before {
@@ -520,21 +606,21 @@
       inset: 0;
       z-index: 5;
       border-radius: inherit;
-      padding: 2px;
+      padding: 2.5px;
       background: linear-gradient(
         115deg,
-        rgba(255, 59, 129, 0.32),
-        rgba(255, 159, 28, 0.32),
-        rgba(254, 228, 64, 0.34),
-        rgba(0, 245, 212, 0.38),
-        rgba(0, 187, 249, 0.36),
-        rgba(123, 97, 255, 0.36),
-        rgba(241, 91, 181, 0.34),
-        rgba(255, 59, 129, 0.32)
+        rgba(255, 59, 129, 0.10),
+        rgba(255, 159, 28, 0.10),
+        rgba(254, 228, 64, 0.12),
+        rgba(0, 245, 212, 0.14),
+        rgba(0, 187, 249, 0.12),
+        rgba(123, 97, 255, 0.12),
+        rgba(241, 91, 181, 0.11),
+        rgba(255, 59, 129, 0.10)
       );
       background-size: 300% 300%;
-      animation: auroraRimDrift 10s ease-in-out infinite, auroraBreath 4.8s ease-in-out infinite;
-      filter: blur(3.6px);
+      animation: auroraRimDrift 11s ease-in-out infinite, auroraBreath 5.2s ease-in-out infinite;
+      filter: blur(9px);
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -556,18 +642,21 @@
       object-fit: cover;
       display: block;
       filter: contrast(1.05) saturate(1.1);
+      pointer-events: none;
     }
 
     .music-bg-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(135deg, rgba(8, 12, 24, 0.14) 0%, rgba(10, 15, 30, 0.22) 100%);
+      background: linear-gradient(135deg, rgba(8, 12, 24, 0.22) 0%, rgba(10, 15, 30, 0.34) 100%);
+      pointer-events: none;
     }
 
     .music-content {
       position: relative;
-      z-index: 2;
+      z-index: 10;
       padding: 11px 12px 12px;
+      pointer-events: auto;
     }
 
     .music-top {
@@ -576,14 +665,19 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 8px;
+      pointer-events: none;
     }
 
     .music-heading {
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      color: #cffafe;
-      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.92);
+      font-family: "Plus Jakarta Sans", "Be Vietnam Pro", sans-serif;
+      font-size: 0.77rem;
+      font-weight: 800;
+      letter-spacing: 0.015em;
+      background: linear-gradient(95deg, #a5f3fc 0%, #e0e7ff 55%, #f5d0fe 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 8px rgba(3, 6, 15, 0.96));
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -591,23 +685,26 @@
 
     .music-index {
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.68rem;
-      font-weight: 600;
-      color: #f0f9ff;
-      background: rgba(10, 15, 30, 0.36);
-      padding: 2px 7px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #99f6e4;
+      background: rgba(8, 13, 28, 0.34);
+      padding: 2px 8px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.38);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      border: 1px solid rgba(153, 246, 228, 0.38);
+      text-shadow: 0 1px 7px rgba(0, 0, 0, 0.96);
       flex-shrink: 0;
     }
 
     .player-controls-row {
+      position: relative;
+      z-index: 12;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
+      pointer-events: auto;
     }
 
     .song-details {
@@ -616,6 +713,7 @@
       gap: 9px;
       min-width: 0;
       flex: 1;
+      pointer-events: none;
     }
 
     .song-cover {
@@ -624,11 +722,10 @@
       border-radius: 12px;
       overflow: hidden;
       flex-shrink: 0;
-      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       background: #0b1222;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.35),
-        0 4px 12px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
     }
 
     .song-cover img {
@@ -636,83 +733,106 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
     }
 
     .song-text {
       min-width: 0;
       flex: 1;
+      pointer-events: none;
     }
 
     .song-title {
       font-family: "Plus Jakarta Sans", "Be Vietnam Pro", sans-serif;
-      font-size: 0.9rem;
-      font-weight: 700;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
       color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.92);
+      text-shadow:
+        0 2px 10px rgba(3, 6, 15, 0.98),
+        0 0 12px rgba(125, 211, 252, 0.18),
+        0 0 2px rgba(0, 0, 0, 0.98);
     }
 
     .song-subtitle {
-      font-size: 0.7rem;
-      font-weight: 500;
-      color: #f1f5f9;
+      font-family: "Be Vietnam Pro", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: #bae6fd;
       margin-top: 1px;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
+      text-shadow:
+        0 2px 9px rgba(3, 6, 15, 0.98),
+        0 0 2px rgba(0, 0, 0, 0.96);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .btn-group {
+      position: relative;
+      z-index: 16;
       display: flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+      pointer-events: auto;
     }
 
     .nav-btn {
+      position: relative;
+      z-index: 16;
       width: 31px;
       height: 31px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      background: rgba(10, 15, 30, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(10, 15, 30, 0.42);
       color: #ffffff;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.2s ease;
+      pointer-events: auto;
+      touch-action: manipulation;
+      transition: border-color 0.2s ease;
     }
 
-    .nav-btn:active {
-      transform: scale(0.9);
+    .nav-btn svg {
+      pointer-events: none;
+    }
+
+    .nav-btn:hover {
+      border-color: rgba(255, 255, 255, 0.46);
     }
 
     .main-play-btn {
+      position: relative;
+      z-index: 17;
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
       background: linear-gradient(135deg, #00f5d4 0%, #00bbf9 50%, #f15bb5 100%);
       color: #050a18;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
       box-shadow:
-        0 0 16px rgba(0, 245, 212, 0.65),
-        0 0 24px rgba(241, 91, 181, 0.45);
-      transition: transform 0.14s ease;
+        0 0 16px rgba(0, 245, 212, 0.58),
+        0 0 24px rgba(241, 91, 181, 0.40);
     }
 
-    .main-play-btn:active {
-      transform: scale(0.92);
+    .main-play-btn svg {
+      pointer-events: none;
     }
 
-    /* Thanh tiến trình cầu vồng neon phát sáng */
+    /* Thanh tiến trình cầu vồng neon 7 màu phát sáng */
     @keyframes neonRainbowFlow {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
@@ -720,15 +840,21 @@
     }
 
     .timeline-box {
+      position: relative;
+      z-index: 14;
       width: 100%;
+      pointer-events: auto;
     }
 
     .neon-track-wrapper {
       position: relative;
+      z-index: 14;
       width: 100%;
-      height: 18px;
+      height: 20px;
       display: flex;
       align-items: center;
+      pointer-events: auto;
+      touch-action: pan-x;
     }
 
     .neon-track-bg {
@@ -737,8 +863,8 @@
       right: 0;
       height: 6px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       overflow: visible;
       pointer-events: none;
     }
@@ -750,25 +876,28 @@
       bottom: -1px;
       width: 0%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #00f5d4, #00bbf9, #9b5de5, #f15bb5, #fee440, #00f5d4);
-      background-size: 220% 100%;
+      background: linear-gradient(90deg, #ff3b81, #ff9f1c, #fee440, #00f5d4, #00bbf9, #9b5de5, #f15bb5, #ff3b81);
+      background-size: 240% 100%;
       animation: neonRainbowFlow 3.2s linear infinite;
+      pointer-events: none;
       box-shadow:
-        0 0 10px rgba(0, 245, 212, 0.92),
-        0 0 18px rgba(155, 93, 229, 0.78),
-        0 0 26px rgba(241, 91, 181, 0.68);
+        0 0 10px rgba(0, 245, 212, 0.88),
+        0 0 18px rgba(155, 93, 229, 0.72),
+        0 0 24px rgba(241, 91, 181, 0.64);
     }
 
     .progress-range {
       -webkit-appearance: none;
       appearance: none;
       position: relative;
-      z-index: 2;
+      z-index: 16;
       width: 100%;
-      height: 18px;
+      height: 20px;
       background: transparent;
       outline: none;
       cursor: pointer;
+      pointer-events: auto;
+      touch-action: pan-x;
       display: block;
     }
 
@@ -785,11 +914,6 @@
         0 0 18px #f15bb5,
         0 0 24px #00bbf9;
       cursor: pointer;
-      transition: transform 0.14s ease;
-    }
-
-    .progress-range::-webkit-slider-thumb:active {
-      transform: scale(1.22);
     }
 
     .progress-range::-moz-range-thumb {
@@ -811,14 +935,17 @@
       align-items: center;
       justify-content: space-between;
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: #f8fafc;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #e0f2fe;
+      text-shadow:
+        0 2px 8px rgba(3, 6, 15, 0.98),
+        0 0 2px rgba(0, 0, 0, 0.96);
       font-variant-numeric: tabular-nums;
+      pointer-events: none;
     }
 
-    /* Hộp thông báo nổi thay thế alert/confirm */
+    /* Hộp thông báo nổi */
     .toast-banner {
       position: fixed;
       top: 14px;
@@ -831,7 +958,7 @@
       border: 1px solid rgba(0, 245, 212, 0.65);
       color: #e0f2fe;
       font-size: 0.8rem;
-      font-weight: 600;
+      font-weight: 700;
       padding: 8px 16px;
       border-radius: 999px;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), 0 0 16px rgba(0, 245, 212, 0.25);
@@ -839,6 +966,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      pointer-events: none;
       display: none;
     }
 
@@ -883,13 +1011,13 @@
   <!-- Thông báo nổi -->
   <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
 
-  <!-- Khung Bio chính -->
+  <!-- Khung Bio chính đứng yên -->
   <main class="main-container">
     <article class="bio-card">
       <!-- Lớp tuyết rơi nhẹ bên trong thẻ Bio -->
       <canvas id="bio-snow-canvas" aria-hidden="true"></canvas>
 
-      <!-- Ảnh nền rõ nét bên trong thẻ Bio -->
+      <!-- Ảnh nền bên trong thẻ Bio -->
       <div class="card-bg-layer" aria-hidden="true">
         <img
           id="gif-card"
@@ -900,7 +1028,7 @@
         <div class="card-bg-scrim"></div>
       </div>
 
-      <!-- Ảnh bìa GIF MVqoCB3402HKaGbIEv có viền kính bóng và ánh phản chiếu -->
+      <!-- Ảnh bìa GIF ngang ở đỉnh thẻ Bio, không đè lên avatar và vương miện -->
       <div class="banner-box" aria-hidden="true">
         <img
           id="gif-banner"
@@ -912,7 +1040,7 @@
         <div class="banner-sheen"></div>
       </div>
 
-      <!-- Hào quang 7 màu loãng tự nhiên bám sát viền, chừa vùng avatar tròn -->
+      <!-- Hào quang 7 màu loãng tự nhiên bám sát viền và tránh đè lên avatar tròn -->
       <div class="aurora-divider-glow" aria-hidden="true"></div>
 
       <div class="card-body">
@@ -976,12 +1104,12 @@
           </div>
         </div>
 
-        <!-- Khung trích dẫn kính mờ cổ điển -->
+        <!-- Khối caption suy tình tự động đổi sau 4 giây với hiệu ứng mờ dần & mờ hiện -->
         <blockquote class="quote-block">
-          Hoa chẳng biết ngày mai sẽ tàn mà từ chối nở. Người cũng chẳng vì biết rồi sẽ lạc nhau mà tiếc một đoạn đường đi chung.
+          <span id="quote-rotator" class="quote-text">Hoa chẳng biết ngày mai sẽ tàn mà từ chối nở. Người cũng chẳng vì biết rồi sẽ lạc nhau mà tiếc một đoạn đường đi chung.</span>
         </blockquote>
 
-        <!-- Trình phát nhạc 28 bài ngẫu nhiên: Những Bài Hát Yêu Thích -->
+        <!-- Trình phát nhạc 30 bài theo thứ tự: Những Bài Hát Yêu Thích -->
         <section class="music-widget" aria-label="Những Bài Hát Yêu Thích">
           <div class="music-bg-layer" aria-hidden="true">
             <img
@@ -996,7 +1124,7 @@
           <div class="music-content">
             <div class="music-top">
               <span class="music-heading">Những Bài Hát Yêu Thích</span>
-              <span id="track-counter" class="music-index">Bai #-- / 28</span>
+              <span id="track-counter" class="music-index">Bài #01 / 30</span>
             </div>
 
             <div class="player-controls-row">
@@ -1010,8 +1138,8 @@
                   />
                 </div>
                 <div class="song-text">
-                  <div id="song-title" class="song-title">Nhac Yeu Thich</div>
-                  <div id="song-status" class="song-subtitle">Bam nut phat de nghe</div>
+                  <div id="song-title" class="song-title">Hanoi n u</div>
+                  <div id="song-status" class="song-subtitle">Theo thứ tự • Bấm nút phát để nghe</div>
                 </div>
               </div>
 
@@ -1057,43 +1185,103 @@
     </article>
   </main>
 
-  <!-- Phần tử audio ẩn mặc định, chỉ tải và phát khi người dùng tương tác -->
-  <audio id="bg-audio" preload="none" playsinline></audio>
+  <!-- Phần tử audio ẩn -->
+  <audio id="bg-audio" preload="metadata" playsinline></audio>
 
   <script>
     (function () {
       "use strict";
 
-      // Danh sách 28 bài hát với tên hiển thị không dấu đồng bộ
+      /* Danh sách 30 bài hát theo đúng thứ tự từ #1 đến #30 */
       const PLAYLIST = [
         { title: "Hanoi n u", url: "https://files.catbox.moe/xezniz.mp3", duration: 214 },
-        { title: "Bien Dao Va em", url: "https://files.catbox.moe/jm7tk2.mp3", duration: 228 },
-        { title: "1 phut", url: "https://files.catbox.moe/v3jl86.mp3", duration: 196 },
-        { title: "Dung Thuong", url: "https://files.catbox.moe/6uhdw4.mp3", duration: 237 },
-        { title: "Don't Coi", url: "https://files.catbox.moe/tu5rab.mp3", duration: 184 },
-        { title: "Chieu Hom Ay", url: "https://files.catbox.moe/ky1e8q.mp3", duration: 245 },
-        { title: "Khong Thuoc Ve", url: "https://files.catbox.moe/xg9unr.mp3", duration: 205 },
-        { title: "Khong Buong", url: "https://files.catbox.moe/okksld.mp3", duration: 219 },
-        { title: "Nguoi Co Thuong", url: "https://files.catbox.moe/3tx9qw.mp3", duration: 252 },
-        { title: "Muon Duoc Cung Em", url: "https://files.catbox.moe/exja7n.mp3", duration: 201 },
-        { title: "Sinh Ra La Su Doi Lap", url: "https://files.catbox.moe/u7tnf1.mp3", duration: 233 },
-        { title: "Cho Anh Nhe", url: "https://files.catbox.moe/rcjm14.mp3", duration: 198 },
-        { title: "Anh Cung Dau Co Muon Tin", url: "https://files.catbox.moe/tynldf.mp3", duration: 207 },
+        { title: "Biển Đảo Và em", url: "https://files.catbox.moe/jm7tk2.mp3", duration: 228 },
+        { title: "1 phút", url: "https://files.catbox.moe/v3jl86.mp3", duration: 196 },
+        { title: "Dừng Thương", url: "https://files.catbox.moe/6uhdw4.mp3", duration: 237 },
+        { title: "Don't Côi", url: "https://files.catbox.moe/tu5rab.mp3", duration: 184 },
+        { title: "Chiều Hôm Ấy", url: "https://files.catbox.moe/ky1e8q.mp3", duration: 245 },
+        { title: "Không Thuộc Về", url: "https://files.catbox.moe/xg9unr.mp3", duration: 205 },
+        { title: "Không Buông", url: "https://files.catbox.moe/okksld.mp3", duration: 219 },
+        { title: "Người Có Thương", url: "https://files.catbox.moe/3tx9qw.mp3", duration: 252 },
+        { title: "Muốn Được Cùng Em", url: "https://files.catbox.moe/exja7n.mp3", duration: 201 },
+        { title: "Sinh Ra Là Sự Đối Lập", url: "https://files.catbox.moe/u7tnf1.mp3", duration: 233 },
+        { title: "Chờ Anh Nhé", url: "https://files.catbox.moe/rcjm14.mp3", duration: 198 },
+        { title: "Anh Cũng Đâu Có Muốn Tin", url: "https://files.catbox.moe/tynldf.mp3", duration: 207 },
         { title: "We Don't Know Everything", url: "https://files.catbox.moe/bn6le6.mp3", duration: 192 },
-        { title: "Vuong", url: "https://files.catbox.moe/thigxs.mp3", duration: 224 },
+        { title: "Vương", url: "https://files.catbox.moe/thigxs.mp3", duration: 224 },
         { title: "24H", url: "https://files.catbox.moe/9i43ua.mp3", duration: 189 },
-        { title: "Ban Doi", url: "https://files.catbox.moe/y74c3k.mp3", duration: 241 },
-        { title: "Neu Ngay Ay", url: "https://files.catbox.moe/c5n4fj.mp3", duration: 216 },
-        { title: "Em Con Nho Anh Khong", url: "https://files.catbox.moe/3cpdxr.mp3", duration: 229 },
-        { title: "Nhin Em O Mot Goc Do Khac", url: "https://files.catbox.moe/mxvz9c.mp3", duration: 211 },
-        { title: "Duong Mot Chieu", url: "https://files.catbox.moe/60h7q8.mp3", duration: 234 },
-        { title: "Do Chang Phai Ly Do Nua", url: "https://files.catbox.moe/k2h80y.mp3", duration: 203 },
+        { title: "Bạn Đời", url: "https://files.catbox.moe/y74c3k.mp3", duration: 241 },
+        { title: "Nếu Ngày Ấy", url: "https://files.catbox.moe/c5n4fj.mp3", duration: 216 },
+        { title: "Em Còn Nhớ Anh Không", url: "https://files.catbox.moe/3cpdxr.mp3", duration: 229 },
+        { title: "Nhìn Em Ở Một Góc Độ Khác", url: "https://files.catbox.moe/mxvz9c.mp3", duration: 211 },
+        { title: "Đường Một Chiều", url: "https://files.catbox.moe/60h7q8.mp3", duration: 234 },
+        { title: "Đó Chằng Phải Lý Do Nữa", url: "https://files.catbox.moe/k2h80y.mp3", duration: 203 },
         { title: "Pov", url: "https://files.catbox.moe/aqbk5a.mp3", duration: 195 },
-        { title: "Sai Gon Ngay Xua", url: "https://files.catbox.moe/x3shx0.mp", duration: 248 },
-        { title: "Buang Khuang", url: "https://files.catbox.moe/lgbi0h.mp3", duration: 217 },
-        { title: "Con Mua Cuoi", url: "https://files.catbox.moe/65sym0.mp3", duration: 225 },
-        { title: "Day Dut Noi Dau", url: "https://files.catbox.moe/r2leks.mp3", duration: 256 },
-        { title: "Pho Cu Con Anh", url: "https://files.catbox.moe/8apa6o.mp3", duration: 231 }
+        { title: "Sài Gòn Ngày Xưa", url: "https://files.catbox.moe/x3shx0.mp3", duration: 248 },
+        { title: "Buâng Khuâng", url: "https://files.catbox.moe/lgbi0h.mp3", duration: 217 },
+        { title: "Cơn Mưa Cuối", url: "https://files.catbox.moe/65sym0.mp3", duration: 225 },
+        { title: "Day Dứt Nỗi Đau", url: "https://files.catbox.moe/r2leks.mp3", duration: 256 },
+        { title: "Phố Cũ Còn Anh", url: "https://files.catbox.moe/8apa6o.mp3", duration: 231 },
+        { title: "Am Tham Ben Em", url: "https://files.catbox.moe/32y4fr.mp3", duration: 222 },
+        { title: "Dung Lo Anh Doi Ma", url: "https://files.catbox.moe/npkmqe.mp3", duration: 218 }
+      ];
+
+      /* 47 câu caption suy tình, thất tình và day dứt về người đã bỏ lỡ */
+      const CAPTIONS = [
+        "Hoa chẳng biết ngày mai sẽ tàn mà từ chối nở. Người cũng chẳng vì biết rồi sẽ lạc nhau mà tiếc một đoạn đường đi chung.",
+        "Thương một người hết lòng rồi nhận ra, thứ đau nhất không phải là bị từ chối, mà là đứng ngay bên cạnh nhưng lòng họ đã ở rất xa.",
+        "Người ta thường chẳng rời đi đột ngột, họ chỉ lặng lẽ bớt quan tâm đi một chút mỗi ngày cho đến khi ta tự thấy mình thừa thãi.",
+        "Có những cuộc chia tay chẳng cần lớn tiếng, chỉ cần một câu trả lời muộn màng và sự im lặng kéo dài đến rã rời.",
+        "Ta từng nghĩ mình là ngoại lệ trong lòng ai đó, hóa ra chỉ là một lựa chọn tạm thời giữa những ngày họ thấy cô đơn.",
+        "Đau nhất là khi vẫn còn thương rất nhiều, nhưng lý trí lại bảo rằng ở lại chỉ làm cả hai thêm mệt mỏi và tổn thương.",
+        "Người đi rồi mới biết, hóa ra những lời hứa ngọt ngào nhất lại là những lời dễ vỡ nhất khi gió đổi chiều.",
+        "Cố gắng giữ một người không còn muốn ở lại cũng giống như ôm cát trong tay, càng siết chặt thì càng trôi tuột đi mất.",
+        "Có những đêm nằm nghe lòng mình vỡ vụn từng mảnh nhỏ, nhưng sáng mai thức dậy vẫn phải khoác lên nụ cười bình thản.",
+        "Thất tình không làm ta gục ngã ngay lập tức, nó chỉ rút cạn từng chút ấm áp trong tim cho đến khi ta thấy lòng lạnh ngắt.",
+        "Người ta bước tiếp sang trang mới rực rỡ, còn ta vẫn loay hoay đọc đi đọc lại một đoạn ký ức đã cũ mèm.",
+        "Từng xem cả thế giới thu nhỏ lại trong một ánh nhìn, đến lúc mất đi mới thấy bầu trời rộng lớn mà lòng trống hoác.",
+        "Chẳng có nỗi buồn nào đau bằng việc thấy người mình từng thương hết mực đang dịu dàng với một người khác.",
+        "Ta không hối hận vì đã thương thật lòng, chỉ xót xa vì đã đặt sai chỗ một niềm tin quá đỗi ngây thơ.",
+        "Có những tin nhắn gõ đến nửa đêm rồi lại xóa đi, vì nhận ra mình chẳng còn tư cách gì để lo lắng hay hỏi han nữa.",
+        "Người đến mang theo cả mùa xuân rực rỡ, rồi lặng lẽ bỏ lại ta giữa mùa đông dài chẳng thấy ánh nắng.",
+        "Hóa ra người từng nói không thể thiếu ta lại là người rời đi nhanh nhất khi sóng gió vừa chớm nổi lên.",
+        "Nỗi nhớ giống như cơn mưa dầm không dứt, không làm ta chết chóc nhưng đủ khiến lòng ướt sũng qua từng ngày.",
+        "Càng cố tỏ ra ổn bao nhiêu, đêm về lại càng nhận ra mình đang tự gánh chịu một vết thương sâu đến nhường nào.",
+        "Có những người chỉ xuất hiện để dạy ta cách biết đau, rồi để lại ta một mình tự học cách khâu vá trái tim.",
+        "Tình cảm đẹp nhất đôi khi lại kết thúc bằng sự im lặng lạnh lùng đến mức khiến ta không nhận ra người quen cũ.",
+        "Ta từng cho rằng thời gian sẽ chữa lành tất cả, nhưng có những vết xước chỉ mờ đi chứ chẳng bao giờ biến mất hoàn toàn.",
+        "Người ta dễ dàng nói lời quên lãng, còn ta lại mất bao mùa mưa nắng mới học được cách không nhắc tên nữa.",
+        "Đôi lúc chẳng cần ai an ủi, chỉ cần một góc tối yên tĩnh để lòng được phép yếu đuối sau những ngày gồng mình.",
+        "Yêu đơn phương đã buồn, nhưng yêu sâu đậm rồi bị bỏ lại giữa đường còn chông chênh và xót xa hơn gấp bội.",
+        "Có những buổi chiều nhìn phố lên đèn mà thấy lòng chùng xuống, vì nhận ra chẳng còn ai để sẻ chia những điều nhỏ nhặt.",
+        "Ta từng dốc hết những gì dịu dàng nhất của tuổi trẻ, để rồi đổi lại là một cái quay lưng không chút lưu luyến.",
+        "Khi người ta hết thương, ngay cả sự quan tâm chân thành nhất của ta cũng trở thành gánh nặng trong mắt họ.",
+        "Mưa rơi cuối ngày như thấu hiểu nỗi lòng, rửa trôi vài giọt lệ mặn chát mà chẳng ai hay biết.",
+        "Có những giấc mơ đẹp đến mức khi tỉnh giấc, khoảng trống lạnh lẽo bên cạnh khiến tim nhói lên từng nhịp.",
+        "Học cách buông tay là bài học khó nhất của tuổi trẻ, nhất là khi trái tim vẫn chưa chịu thừa nhận cuộc tình đã hết.",
+        "Người ta đi xa rồi để lại sau lưng những lời dang dở, còn ta ở lại với những câu hỏi mãi không có lời đáp.",
+        "Thất tình dạy ta biết rằng, không phải cứ cho đi thật nhiều thì sẽ nhận lại được một sự trân trọng tương xứng.",
+        "Giữa dòng đời vội vã, có những người từng là tất cả của nhau, nay lại đi ngang qua như hai kẻ xa lạ.",
+        "Đêm khuya tĩnh mịch làm nỗi buồn sắc hơn, nhắc ta rằng có những kỷ niệm dù muốn chôn vùi vẫn trỗi dậy âm thầm.",
+        "Chúc người ấy bình yên trên con đường đã chọn, còn ta sẽ học cách mỉm cười đi qua những ngày lòng còn vương nắng cũ.",
+        "Không phải ai cũng ở lại đến cuối con đường, có người chỉ đi cùng ta một đoạn rồi rẽ sang một chân trời khác.",
+        "Day dứt nhất là lúc nhận ra mình đã từng nắm trong tay cả một bầu trời thương nhớ, nhưng lại vụng về để vuột mất lúc nào chẳng hay.",
+        "Người mình bỏ lỡ không hẳn là người sai, chỉ là lúc ấy ta quá trẻ, quá kiêu hãnh để hiểu rằng có những lần quay lưng là mãi mãi.",
+        "Có những sự bỏ lỡ chẳng ồn ào, chỉ để lại trong lòng một khoảng trống âm ỉ, càng im ắng càng nhói lên mỗi khi nhớ lại.",
+        "Tiếc nuối lớn nhất đời người đôi khi là đã từng có cơ hội giữ chặt một bàn tay, nhưng lại chọn im lặng để rồi xa nhau vạn dặm.",
+        "Nghe một giai điệu cũ giữa đêm khuya, bỗng thấy lòng day dứt vì người từng thương nhất nay đã thuộc về một cuộc đời khác.",
+        "Nếu ngày ấy đủ dũng cảm bước thêm một bước, có lẽ nỗi đau bỏ lỡ hôm nay đã không âm ỉ kéo dài qua từng mùa mưa.",
+        "Người ta có thể thay thế ta trong hiện tại, nhưng chẳng ai lấp được nỗi day dứt về một người ta đã từng đánh mất vì sự vô tâm của chính mình.",
+        "Bỏ lỡ một người không làm ngày mai sụp đổ, chỉ khiến những tháng năm về sau mỗi lần nhắc tới đều thấy lòng nặng trĩu một nỗi ân hận.",
+        "Từng nghĩ còn nhiều thời gian để sửa sai và yêu thương nhiều hơn, nào ngờ một phút lơ là lại biến người thương thành người cũ.",
+        "Đau nhất không phải là chưa từng có được, mà là đã từng có được tất cả rồi lại tự tay đánh rơi vì không biết trân trọng kịp lúc."
+      ];
+
+      const ENTER_STYLES = [
+        "enter-blur-rise",
+        "enter-drift-left",
+        "enter-soft-bloom",
+        "enter-glow-glide"
       ];
 
       const toastBanner = document.getElementById("toast-banner");
@@ -1102,6 +1290,7 @@
       const muteBtn = document.getElementById("mute-btn");
       const iconVolOn = document.getElementById("icon-vol-on");
       const iconVolOff = document.getElementById("icon-vol-off");
+      const quoteRotator = document.getElementById("quote-rotator");
 
       const audio = document.getElementById("bg-audio");
       const songTitle = document.getElementById("song-title");
@@ -1128,6 +1317,49 @@
         }, 2800);
       }
 
+      /* Xoay vòng 47 caption: giữ rõ 4s -> mờ dần ~1.1s -> đổi caption & mờ hiện ~1.15s */
+      let captionIndex = 0;
+      let enterStyleIndex = 0;
+      let captionSwapTimer = null;
+      let captionRevealTimer = null;
+
+      function clearEnterClasses(el) {
+        ENTER_STYLES.forEach(function (cls) {
+          el.classList.remove(cls);
+        });
+      }
+
+      function scheduleNextCaption() {
+        if (!quoteRotator) return;
+        clearTimeout(captionSwapTimer);
+        clearTimeout(captionRevealTimer);
+
+        captionSwapTimer = setTimeout(function () {
+          quoteRotator.classList.add("is-fading-out");
+
+          captionRevealTimer = setTimeout(function () {
+            captionIndex = (captionIndex + 1) % CAPTIONS.length;
+            const enterClass = ENTER_STYLES[enterStyleIndex % ENTER_STYLES.length];
+            enterStyleIndex += 1;
+
+            quoteRotator.textContent = CAPTIONS[captionIndex];
+            clearEnterClasses(quoteRotator);
+            quoteRotator.classList.remove("is-fading-out");
+            quoteRotator.classList.add(enterClass);
+
+            void quoteRotator.offsetWidth;
+
+            window.requestAnimationFrame(function () {
+              clearEnterClasses(quoteRotator);
+            });
+
+            scheduleNextCaption();
+          }, 1100);
+        }, 4000);
+      }
+
+      scheduleNextCaption();
+
       function copyClipboardSafe(text) {
         try {
           const input = document.createElement("textarea");
@@ -1153,7 +1385,8 @@
       }
 
       if (discordLink) {
-        discordLink.addEventListener("click", function () {
+        discordLink.addEventListener("click", function (e) {
+          e.preventDefault();
           const handle = "bunngujqua_";
           copyClipboardSafe(handle);
           notify("Đã sao chép " + handle + " • Đang mở Discord...");
@@ -1169,7 +1402,8 @@
       }
 
       if (muteBtn) {
-        muteBtn.addEventListener("click", function () {
+        muteBtn.addEventListener("click", function (e) {
+          e.preventDefault();
           audio.muted = !audio.muted;
           if (audio.muted) {
             iconVolOn.classList.add("is-hidden");
@@ -1183,35 +1417,22 @@
         });
       }
 
-      // Bộ máy phát nhạc ngẫu nhiên 28 bài không lặp lại sớm
-      let unplayedQueue = [];
-      let playedHistory = [];
-      let historyCursor = -1;
-      let activeIndex = -1;
+      // Bộ máy phát nhạc 28 bài theo đúng thứ tự từ #1 đến #28
+      let activeIndex = 0;
       let isUserScrubbing = false;
       let requestVersion = 0;
       let fallbackPlaying = false;
       let fallbackElapsed = 0;
       let fallbackTimerId = null;
 
-      function refillShuffledQueue(excludeIndex) {
-        unplayedQueue = [];
-        for (let i = 0; i < PLAYLIST.length; i++) {
-          if (i !== excludeIndex) unplayedQueue.push(i);
-        }
-        for (let i = unplayedQueue.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const temp = unplayedQueue[i];
-          unplayedQueue[i] = unplayedQueue[j];
-          unplayedQueue[j] = temp;
-        }
+      function formatTrackNumber(num) {
+        return num < 10 ? "0" + num : String(num);
       }
 
-      function drawNextRandomTrack() {
-        if (unplayedQueue.length === 0) {
-          refillShuffledQueue(activeIndex);
-        }
-        return unplayedQueue.pop();
+      function getSequentialIndex(offset) {
+        const total = PLAYLIST.length;
+        if (total === 0) return 0;
+        return ((activeIndex + offset) % total + total) % total;
       }
 
       function formatDuration(seconds) {
@@ -1252,8 +1473,9 @@
         if (Number.isFinite(audio.duration) && audio.duration > 0) {
           return audio.duration;
         }
-        if (activeIndex >= 0 && PLAYLIST[activeIndex] && PLAYLIST[activeIndex].duration) {
-          return PLAYLIST[activeIndex].duration;
+        const item = PLAYLIST[activeIndex];
+        if (item && Number.isFinite(item.duration) && item.duration > 0) {
+          return item.duration;
         }
         return 210;
       }
@@ -1263,7 +1485,7 @@
         if (!resume) fallbackElapsed = 0;
         fallbackPlaying = true;
         renderPlayState(true);
-        songStatus.textContent = "Dang phat";
+        songStatus.textContent = "Theo thứ tự • Đang phát";
         syncTimeDisplay();
 
         fallbackTimerId = setInterval(function () {
@@ -1275,7 +1497,7 @@
           if (fallbackElapsed >= dur) {
             stopFallbackTimer();
             syncProgressVisual(100);
-            playNextRandom();
+            playNextSequential();
             return;
           }
           syncTimeDisplay();
@@ -1296,35 +1518,56 @@
         }
       }
 
-      function startTrack(index) {
+      function updateTrackInfo(index) {
         const item = PLAYLIST[index];
+        if (!item) return;
+        songTitle.textContent = item.title;
+        trackCounter.textContent = "Bài #" + formatTrackNumber(index + 1) + " / " + PLAYLIST.length;
+        timeTotal.textContent = formatDuration(item.duration || 210);
+      }
+
+      function startTrack(index, shouldPlay) {
+        const total = PLAYLIST.length;
+        const normalized = ((index % total) + total) % total;
+        const item = PLAYLIST[normalized];
         if (!item) return;
 
         requestVersion += 1;
         const version = requestVersion;
-        activeIndex = index;
+        activeIndex = normalized;
         fallbackElapsed = 0;
         stopFallbackTimer();
 
-        songTitle.textContent = item.title;
-        trackCounter.textContent = "Bai #" + (index + 1) + " / " + PLAYLIST.length;
-        songStatus.textContent = "Dang tai nhac...";
+        updateTrackInfo(normalized);
         syncProgressVisual(0);
         timeElapsed.textContent = "0:00";
-        timeTotal.textContent = formatDuration(item.duration || 210);
 
         try {
           audio.pause();
           audio.src = item.url;
           audio.load();
+        } catch (err) {
+          renderPlayState(false);
+          songStatus.textContent = "Không tải được tệp nhạc";
+          return;
+        }
 
+        if (!shouldPlay) {
+          renderPlayState(false);
+          songStatus.textContent = "Theo thứ tự • Bấm nút phát để nghe";
+          return;
+        }
+
+        songStatus.textContent = "Theo thứ tự • Đang tải nhạc...";
+
+        try {
           const playPromise = audio.play();
           if (playPromise && typeof playPromise.then === "function") {
             playPromise
               .then(function () {
                 if (version !== requestVersion) return;
                 renderPlayState(true);
-                songStatus.textContent = "Dang phat";
+                songStatus.textContent = "Theo thứ tự • Đang phát";
                 syncTimeDisplay();
               })
               .catch(function () {
@@ -1340,23 +1583,11 @@
         }
       }
 
-      function playNextRandom() {
-        if (historyCursor < playedHistory.length - 1) {
-          historyCursor += 1;
-          startTrack(playedHistory[historyCursor]);
-          return;
-        }
-        const nextIdx = drawNextRandomTrack();
-        playedHistory.push(nextIdx);
-        historyCursor = playedHistory.length - 1;
-        startTrack(nextIdx);
+      function playNextSequential() {
+        startTrack(getSequentialIndex(1), true);
       }
 
-      function playPrevTrack() {
-        if (activeIndex === -1) {
-          playNextRandom();
-          return;
-        }
+      function playPrevSequential() {
         const currentSec = (Number.isFinite(audio.currentTime) && audio.currentTime > 0) ? audio.currentTime : fallbackElapsed;
         if (currentSec > 3) {
           fallbackElapsed = 0;
@@ -1366,26 +1597,19 @@
           syncTimeDisplay();
           return;
         }
-        if (historyCursor > 0) {
-          historyCursor -= 1;
-          startTrack(playedHistory[historyCursor]);
-        } else {
-          const prevRandomIdx = drawNextRandomTrack();
-          playedHistory.unshift(prevRandomIdx);
-          historyCursor = 0;
-          startTrack(prevRandomIdx);
-        }
+        startTrack(getSequentialIndex(-1), true);
       }
 
-      playBtn.addEventListener("click", function () {
-        if (activeIndex === -1) {
-          playNextRandom();
+      playBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (!audio.src) {
+          startTrack(activeIndex, true);
           return;
         }
         if (fallbackPlaying) {
           stopFallbackTimer();
           renderPlayState(false);
-          songStatus.textContent = "Tam dung";
+          songStatus.textContent = "Theo thứ tự • Tạm dừng";
           syncTimeDisplay();
           return;
         }
@@ -1395,7 +1619,7 @@
             playPromise
               .then(function () {
                 renderPlayState(true);
-                songStatus.textContent = "Dang phat";
+                songStatus.textContent = "Theo thứ tự • Đang phát";
                 syncTimeDisplay();
               })
               .catch(function () {
@@ -1407,13 +1631,20 @@
         } else {
           audio.pause();
           renderPlayState(false);
-          songStatus.textContent = "Tam dung";
+          songStatus.textContent = "Theo thứ tự • Tạm dừng";
           syncTimeDisplay();
         }
       });
 
-      nextBtn.addEventListener("click", playNextRandom);
-      prevBtn.addEventListener("click", playPrevTrack);
+      nextBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        playNextSequential();
+      });
+
+      prevBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        playPrevSequential();
+      });
 
       audio.addEventListener("loadedmetadata", syncTimeDisplay);
       audio.addEventListener("durationchange", syncTimeDisplay);
@@ -1427,16 +1658,14 @@
       audio.addEventListener("play", function () {
         stopFallbackTimer();
         renderPlayState(true);
-        if (activeIndex !== -1) {
-          songStatus.textContent = "Dang phat";
-        }
+        songStatus.textContent = "Theo thứ tự • Đang phát";
       });
 
       audio.addEventListener("pause", function () {
         if (!fallbackPlaying) {
           renderPlayState(false);
-          if (activeIndex !== -1 && !audio.ended) {
-            songStatus.textContent = "Tam dung";
+          if (!audio.ended) {
+            songStatus.textContent = "Theo thứ tự • Tạm dừng";
           }
         }
       });
@@ -1478,11 +1707,11 @@
       audio.addEventListener("ended", function () {
         stopFallbackTimer();
         syncProgressVisual(100);
-        playNextRandom();
+        playNextSequential();
       });
 
       audio.addEventListener("error", function () {
-        if (activeIndex !== -1 && !fallbackPlaying) {
+        if (!fallbackPlaying) {
           startFallbackTimer(true);
         }
       });
@@ -1717,6 +1946,8 @@
       handleResizeAll();
       window.requestAnimationFrame(stepAnimations);
 
+      /* Chuẩn bị bài #01 ở trạng thái sẵn sàng và đồng bộ thanh thời gian */
+      startTrack(0, false);
       syncProgressVisual(0);
     })();
   </script>
